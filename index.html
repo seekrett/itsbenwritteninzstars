@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eee9f0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Our Wedding | You're Invited</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script defer src="js/config.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <noscript><p class="noscript">Please enable JavaScript to open the invitation and view our wedding details.</p></noscript>
+  <section id="welcome" class="welcome" aria-label="Open your invitation">
+    <div class="welcome-content">
+      <p class="eyebrow">Together with our families</p>
+      <h1>A little love letter<span>.</span></h1>
+      <p class="welcome-note">Especially for you, with love.</p>
+      <button id="open-envelope" class="envelope-button" type="button" aria-label="Open your wedding invitation" aria-controls="invitation">
+        <span class="envelope" aria-hidden="true">
+          <span class="envelope-back"></span>
+          <span class="envelope-letter">
+            <span class="letter-border"></span>
+            <span class="mini-kicker">The wedding of</span>
+            <span class="mini-names" data-bind="couple.names"></span>
+            <span class="mini-date" data-bind="event.date"></span>
+          </span>
+          <span class="envelope-pocket"></span>
+          <span class="envelope-flap"></span>
+          <span class="seal"><span data-bind="couple.initials"></span></span>
+        </span>
+        <span class="open-label">Tap to open <span aria-hidden="true">↗</span></span>
+      </button>
+      <span class="welcome-date" data-bind="event.date"></span>
+    </div>
+  </section>
+
+  <div id="invitation" hidden>
+    <header class="site-header">
+      <a href="#top" class="brand" data-bind="couple.initials" aria-label="Invitation home"></a>
+      <nav aria-label="Wedding navigation">
+        <a href="#details">Details</a>
+        <a href="#rsvp">RSVP</a>
+        <a href="#potluck">Potluck</a>
+        <a href="#registry">Registry</a>
+      </nav>
+      <button id="close-invitation" class="text-button" type="button" aria-label="Return to envelope">↶ <span>Envelope</span></button>
+    </header>
+    <main id="top">
+      <section class="hero" aria-labelledby="hero-heading">
+        <div class="hero-frame">
+          <div class="botanical botanical-left" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="botanical botanical-right" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="hero-content">
+            <p class="eyebrow">Together with our families</p>
+            <p class="intro-line">We invite you to celebrate the wedding of</p>
+            <h1 id="hero-heading" tabindex="-1"><span data-bind="couple.first"></span><em>&amp;</em><span data-bind="couple.second"></span></h1>
+            <div class="ornament" aria-hidden="true">✦</div>
+            <p class="hero-date" data-bind="event.date"></p>
+            <p class="hero-location" data-bind="event.location"></p>
+            <a class="button primary" href="#rsvp">Kindly RSVP <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <a class="scroll-link" href="#details">Discover the day <span aria-hidden="true">↓</span></a>
+      </section>
+
+      <section class="section" id="details">
+        <div class="section-heading reveal">
+          <p class="eyebrow">The celebration</p>
+          <h2>All the little details</h2>
+          <p>We can't wait to share this day with our favorite people.</p>
+        </div>
+        <div class="detail-grid">
+          <article class="detail-card reveal"><span class="detail-icon" aria-hidden="true">✧</span><h3>When</h3><p class="detail-main" data-bind="event.date"></p><p data-bind="event.time"></p></article>
+          <article class="detail-card reveal"><span class="detail-icon" aria-hidden="true">⌂</span><h3>Where</h3><p class="detail-main" data-bind="event.venue"></p><p data-bind="event.address"></p><a id="directions-link" class="inline-link" hidden target="_blank" rel="noopener noreferrer">Get directions ↗</a></article>
+          <article class="detail-card reveal"><span class="detail-icon" aria-hidden="true">❋</span><h3>What to wear</h3><p class="detail-main" data-bind="event.attire"></p><p data-bind="event.attireNote"></p><div class="swatches" aria-label="Lavender, sage, cream"><span></span><span></span><span></span></div></article>
+        </div>
+        <div class="timeline-wrap reveal">
+          <h3>The order of the day</h3>
+          <ol id="schedule" class="timeline"></ol>
+        </div>
+      </section>
+
+      <section id="rsvp" class="section tinted">
+        <div class="split">
+          <div class="section-heading left reveal">
+            <p class="eyebrow">Your presence is our present</p>
+            <h2>Will you join us?</h2>
+            <p>We would love to celebrate with you. Kindly reply by <strong data-bind="event.rsvpDeadline"></strong>.</p>
+            <div class="little-rule"></div>
+            <p class="aside-note">Please include everyone covered by your invitation and let us know of any dietary needs.</p>
+          </div>
+          <form id="rsvp-form" class="form-card reveal">
+            <label for="guest-name">Full name</label>
+            <input id="guest-name" name="name" autocomplete="name" placeholder="Your full name" required maxlength="120">
+            <label for="guest-email">Email address</label>
+            <input id="guest-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required maxlength="200">
+            <fieldset><legend>Will you attend?</legend><div class="radio-options">
+              <label><input type="radio" name="attendance" value="Yes" required> Joyfully accepts</label>
+              <label><input type="radio" name="attendance" value="No" required> Regretfully declines</label>
+            </div></fieldset>
+            <div id="attending-fields" hidden>
+              <label for="guest-count">Total guests, including you</label>
+              <select id="guest-count" name="party_size"></select>
+              <label for="other-guests">Other guest names (if applicable)</label>
+              <input id="other-guests" name="other_guests" placeholder="Names of invited guests" maxlength="300">
+              <label for="diet">Dietary restrictions (optional)</label>
+              <textarea id="diet" name="dietary_restrictions" rows="2" placeholder="Allergies or dietary needs" maxlength="500"></textarea>
+            </div>
+            <label for="message">A note for us (optional)</label>
+            <textarea id="message" name="message" rows="3" placeholder="Send a little love…" maxlength="1000"></textarea>
+            <input class="honeypot" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <button class="button primary full" type="submit">Send RSVP <span aria-hidden="true">→</span></button>
+            <p class="form-status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </section>
+
+      <section id="potluck" class="section">
+        <div class="section-heading reveal">
+          <p class="eyebrow">Made with love</p>
+          <h2>A table to share</h2>
+          <p>Help us celebrate with a meal made by the people we love. If you'd like to contribute, sign up below.</p>
+        </div>
+        <div class="split potluck-split">
+          <div class="potluck-board reveal">
+            <h3>What's on the table</h3>
+            <p>Ideas for a little inspiration. Bring enough to share and include any major allergens.</p>
+            <div class="food-list" id="food-list"></div>
+            <div class="claimed" id="claimed-wrap" hidden><h4>Planned dishes</h4><ul id="claimed-dishes"></ul><p>Updated by the couple; not a live list.</p></div>
+          </div>
+          <form id="potluck-form" class="form-card reveal">
+            <label for="cook-name">Your name</label>
+            <input id="cook-name" name="name" autocomplete="name" required maxlength="120" placeholder="Your full name">
+            <label for="cook-email">Email address</label>
+            <input id="cook-email" name="email" type="email" autocomplete="email" required maxlength="200" placeholder="you@example.com">
+            <label for="category">Dish category</label>
+            <select id="category" name="category" required><option value="">Select a category</option></select>
+            <label for="dish">What are you bringing?</label>
+            <input id="dish" name="dish" required maxlength="150" placeholder="e.g. homemade cookies">
+            <div class="form-row">
+              <div><label for="servings">Estimated servings</label><input id="servings" name="servings" type="number" min="1" max="500" required placeholder="10"></div>
+              <div><label for="allergens">Major allergens</label><input id="allergens" name="allergens" maxlength="200" placeholder="e.g. eggs, dairy"></div>
+            </div>
+            <label for="food-note">Notes (optional)</label>
+            <textarea id="food-note" name="notes" rows="2" maxlength="500" placeholder="Reheating, ingredients, etc."></textarea>
+            <input class="honeypot" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <button class="button primary full" type="submit">Sign up for potluck <span aria-hidden="true">→</span></button>
+            <p class="form-status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </section>
+
+      <section id="registry" class="section tinted registry">
+        <div class="section-heading reveal"><p class="eyebrow">With grateful hearts</p><h2>Wedding registry</h2><p>Your presence is truly the best gift. If you wish to give something, we've gathered a few ideas here.</p></div>
+        <div id="registry-links" class="registry-links reveal"></div>
+      </section>
+
+      <section id="faq" class="section faq-section">
+        <div class="section-heading reveal"><p class="eyebrow">Before the big day</p><h2>Good to know</h2></div>
+        <div id="faq-list" class="faq-list reveal"></div>
+        <p class="contact reveal">Still have a question? <a id="contact-link" class="inline-link">Contact us</a>.</p>
+      </section>
+    </main>
+    <footer class="footer">
+      <p class="eyebrow">With all our love</p>
+      <p class="footer-names" data-bind="couple.names"></p>
+      <p data-bind="event.date"></p>
+      <a class="inline-link" href="#top">Back to the top ↑</a>
+    </footer>
+  </div>
+</body>
+</html>
