@@ -128,7 +128,6 @@ input[type=radio] { accent-color: var(--sage-dark); width: 17px; height: 17px; f
 .honeypot { position: absolute !important; left: -10000px !important; width: 1px !important; height: 1px !important; }
 .potluck-split { align-items: start; }
 .potluck-board { border: 1px solid #d9cce1; padding: clamp(20px, 4vw, 32px); background: #f1ebf4; }
-.potluck-board > p { color: var(--muted); margin: 10px 0 15px; font-size: .94rem; }
 .food-item { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #ded4e5; padding: 13px 0; }
 .food-item:last-child { border-bottom: 0; }
 .food-icon { color: var(--lavender-dark); font-size: 1.3rem; }

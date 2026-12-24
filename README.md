@@ -2,7 +2,7 @@
 
 Guests open the invitation with their first and last name. Each reserved seat can reply to the reception and, for eligible parties, the wedding ceremony.
 
-The welcome page uses two public photos in `static/assets/photos/`. Replace `couple-1.jpg` and `couple-2.jpg` with portrait JPEGs and update their image descriptions in `static/index.html`. The photo entrance animation respects the visitor’s reduced-motion setting.
+The opened invitation’s first section displays two photos in `static/assets/photos/`. Replace `couple-1.jpg` and `couple-2.jpg` with portrait JPEGs and update their image descriptions in `static/index.html`. The envelope reveal and photo motion respect the visitor’s reduced-motion setting.
 
 ## 1. Make a Neon Free database
 
