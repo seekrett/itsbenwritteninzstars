@@ -8,7 +8,7 @@ import re
 import psycopg
 from pathlib import Path
 from contextlib import asynccontextmanager
-from typing import Literal
+from typing import List, Literal
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, HTTPException, Request, Response
@@ -22,7 +22,6 @@ PRODUCTION_HOST = os.environ.get("VERCEL_PROJECT_PRODUCTION_URL", "")
 if os.environ.get("VERCEL") and not (os.environ.get("WEDDING_ORIGIN") or PRODUCTION_HOST):
     raise RuntimeError("Set WEDDING_ORIGIN to your production Vercel HTTPS URL.")
 ORIGIN = (os.environ.get("WEDDING_ORIGIN") or ("https://" + PRODUCTION_HOST if PRODUCTION_HOST else "http://localhost:8000")).rstrip("/")
-PASSWORD = os.environ.get("WEDDING_PASSWORD", "")
 PRIVATE_CONFIG = Path(os.environ.get("WEDDING_CONFIG", "private/details.json"))
 parsed_origin = urlsplit(ORIGIN)
 if parsed_origin.scheme == "https" and parsed_origin.hostname:
@@ -31,15 +30,13 @@ elif parsed_origin.scheme == "http" and parsed_origin.hostname in ("localhost", 
     SECURE = False
 else:
     raise RuntimeError("WEDDING_ORIGIN must be an HTTPS origin (HTTP only for localhost testing).")
-COOKIE = "__Host-wedding" if SECURE else "wedding-local"
+COOKIE = "__Host-wedding-guest" if SECURE else "wedding-guest-local"
 SESSION_SECONDS = 8 * 60 * 60
 CONFIG = {}
 
 @asynccontextmanager
 async def lifespan(app):
     global CONFIG
-    if not 16 <= len(PASSWORD) <= 200:
-        raise RuntimeError("Set WEDDING_PASSWORD to a strong, unique password of 16–200 characters.")
     raw = os.environ.get("WEDDING_DETAILS_JSON")
     if not raw:
         if os.environ.get("VERCEL"):
@@ -61,7 +58,7 @@ async def invalid_request(request, exc):
 
 @app.middleware("http")
 async def security_headers(request, call_next):
-    # No CORS: the password and private forms run only on the backend origin.
+    # No CORS: name verification and private forms run only on the backend origin.
     if request.url.path.startswith("/api/") and request.method not in ("GET", "HEAD"):
         if request.headers.get("origin") != ORIGIN:
             return JSONResponse({"detail": "Request must originate from the invitation site."}, status_code=403, headers={"Cache-Control": "no-store"})
@@ -77,24 +74,20 @@ async def security_headers(request, call_next):
 class Input(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
-class Login(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    password: str = Field(min_length=1, max_length=200)
-
 class Lookup(Input):
     first_name: str = Field(min_length=1, max_length=80)
     last_name: str = Field(min_length=1, max_length=80)
-    code: str = Field(default="", max_length=120)
 
 class Seat(Input):
     name: str = Field(default="", max_length=160)
-    attending: bool
+    ceremony: bool = False
+    reception: bool
 
 class RSVP(Input):
     claim: str = Field(min_length=20, max_length=120)
     contact_method: Literal["email", "phone"]
     contact: str = Field(min_length=1, max_length=200)
-    seats: list[Seat] = Field(min_length=1, max_length=20)
+    seats: List[Seat] = Field(min_length=1, max_length=20)
     dietary: str = Field(default="", max_length=500)
     message: str = Field(default="", max_length=1000)
 
@@ -131,26 +124,37 @@ def session(request):
         raise HTTPException(401, "Please unlock the invitation first.")
     token = digest(raw)
     with connect() as db:
-        row = db.execute("SELECT * FROM sessions WHERE token_hash=%s AND expires>%s", (token, int(time.time()))).fetchone()
+        row = db.execute("SELECT * FROM sessions WHERE token_hash=%s AND expires>%s AND guest_id IS NOT NULL", (token, int(time.time()))).fetchone()
     if not row:
         raise HTTPException(401, "Your invitation session expired. Please unlock it again.")
     return row
 
 @app.post("/api/unlock")
-def unlock(body: Login, request: Request, response: Response):
+def unlock(body: Lookup, request: Request, response: Response):
     rate_limit("login:"+ip_key(request), 10, 600)
-    if not hmac.compare_digest(body.password.encode("utf-8"), PASSWORD.encode("utf-8")):
-        raise HTTPException(401, "Incorrect invitation password.")
     token = secrets.token_urlsafe(32)
     now = int(time.time())
     with connect() as db:
+        guests = db.execute("SELECT * FROM guests WHERE first_key=%s AND last_key=%s LIMIT 2",
+                           (normalize(body.first_name), normalize(body.last_name))).fetchall()
+        if len(guests) != 1:
+            raise HTTPException(401, "We couldn’t match that invitation. Check the primary guest’s first and last name, or contact the couple.")
+        guest = guests[0]
+        claim = secrets.token_urlsafe(32)
+        existing = db.execute("SELECT seats_json FROM rsvps WHERE guest_id=%s", (guest["id"],)).fetchone()
         db.execute("DELETE FROM sessions WHERE expires<=%s", (now,))
         old = request.cookies.get(COOKIE)
         if old:
             db.execute("DELETE FROM sessions WHERE token_hash=%s", (digest(old),))
-        db.execute("INSERT INTO sessions(token_hash,expires) VALUES (%s,%s)", (digest(token), now + SESSION_SECONDS))
+        db.execute("INSERT INTO sessions(token_hash,expires,guest_id,claim_hash) VALUES (%s,%s,%s,%s)", (digest(token), now + SESSION_SECONDS, guest["id"], digest(claim)))
     response.set_cookie(COOKIE, token, max_age=SESSION_SECONDS, httponly=True, secure=SECURE, samesite="strict", path="/")
-    return {"ok": True}
+    return {
+        "invitation": {key: CONFIG[key] for key in ("couple", "event", "schedule", "registry", "faq")},
+        "name": guest["first_name"] + " " + guest["last_name"], "seats": guest["seats"],
+        "ceremony": CONFIG["ceremony"] if guest["ceremony"] else None,
+        "receipt": attendance_summary(json.loads(existing["seats_json"])) if existing else None,
+        "claim": claim,
+    }
 
 @app.post("/api/lock")
 def lock(request: Request, response: Response):
@@ -161,37 +165,12 @@ def lock(request: Request, response: Response):
     response.delete_cookie(COOKIE, path="/", secure=SECURE, httponly=True, samesite="strict")
     return {"ok": True}
 
-@app.get("/api/invitation")
-def invitation(request: Request):
-    session(request)
-    # Explicit allow-list: never return the separate ceremony config here.
-    return {key: CONFIG[key] for key in ("couple", "event", "schedule", "registry", "faq")}
-
-def ceremony_for(guest):
-    # Ceremony access requires a personal code as well as the site password.
-    if guest["ceremony"] and guest["code_hash"]:
-        return CONFIG["ceremony"]
-    return None
-
-@app.post("/api/guest/lookup")
-def lookup(body: Lookup, request: Request):
-    current = session(request)
-    rate_limit("lookup-ip:"+ip_key(request), 25, 900)
-    rate_limit("lookup-session:"+current["token_hash"], 12, 900)
-    claim = secrets.token_urlsafe(32)
-    code_hash = digest(body.code) if body.code else ""
-    with connect() as db:
-        db.execute("UPDATE sessions SET guest_id=NULL, claim_hash=NULL WHERE token_hash=%s", (current["token_hash"],))
-        guest = db.execute("SELECT * FROM guests WHERE first_key=%s AND last_key=%s AND code_hash=%s", (normalize(body.first_name), normalize(body.last_name), code_hash)).fetchone()
-        if guest:
-            existing = db.execute("SELECT attending_count FROM rsvps WHERE guest_id=%s", (guest["id"],)).fetchone()
-            if not existing:
-                db.execute("UPDATE sessions SET guest_id=%s,claim_hash=%s WHERE token_hash=%s", (guest["id"], digest(claim), current["token_hash"]))
-    if not guest:
-        raise HTTPException(404, "We couldn't find that invitation. Check your name and personal code, or contact the couple.")
-    if existing:
-        return {"already_replied": True, "attending_count": existing["attending_count"], "ceremony": ceremony_for(guest)}
-    return {"already_replied": False, "name": guest["first_name"]+" "+guest["last_name"], "seats": guest["seats"], "claim": claim}
+def attendance_summary(seats):
+    # Earlier replies recorded reception attendance only.
+    return {
+        "reception": sum(seat.get("reception", seat.get("attending", False)) for seat in seats),
+        "ceremony": sum(seat["ceremony"] for seat in seats) if all("ceremony" in seat for seat in seats) else None,
+    }
 
 @app.post("/api/rsvp")
 def submit_rsvp(body: RSVP, request: Request):
@@ -210,18 +189,21 @@ def submit_rsvp(body: RSVP, request: Request):
         guest = db.execute("SELECT * FROM guests WHERE id=%s FOR UPDATE", (state["guest_id"],)).fetchone()
         if len(body.seats) != guest["seats"]:
             raise HTTPException(422, "Please respond for all reserved seats.")
-        seats = [{"name": guest["first_name"]+" "+guest["last_name"], "attending": body.seats[0].attending}]
-        for seat in body.seats[1:]:
-            if seat.attending and not seat.name:
+        seats = []
+        for index, seat in enumerate(body.seats):
+            if seat.ceremony and not guest["ceremony"]:
+                raise HTTPException(422, "This invitation is for the reception.")
+            attending = seat.ceremony or seat.reception
+            name = seat.name if index else guest["first_name"] + " " + guest["last_name"]
+            if attending and not name:
                 raise HTTPException(422, "Please name every additional person who is attending.")
-            seats.append(seat.model_dump())
+            seats.append({"name": name, "attending": attending, "ceremony": seat.ceremony, "reception": seat.reception})
         count = sum(seat["attending"] for seat in seats)
         if db.execute("SELECT 1 FROM rsvps WHERE guest_id=%s", (guest["id"],)).fetchone():
             raise HTTPException(409, "This invitation already has an RSVP. Contact the couple to change it.")
         db.execute("INSERT INTO rsvps(guest_id,contact_method,contact,seats_json,attending_count,dietary,message) VALUES (%s,%s,%s,%s,%s,%s,%s)",
                    (guest["id"], body.contact_method, body.contact, json.dumps(seats, ensure_ascii=False), count, body.dietary, body.message))
-        db.execute("UPDATE sessions SET guest_id=NULL,claim_hash=NULL WHERE token_hash=%s", (current["token_hash"],))
-    return {"attending_count": count, "ceremony": ceremony_for(guest)}
+    return attendance_summary(seats)
 
 @app.get("/api/potluck")
 def potluck(request: Request):

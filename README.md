@@ -1,9 +1,8 @@
 # Lavender & sage wedding invitation — Vercel + Neon
 
-This is a **complete replacement project** for Vercel, based on the previous
-wedding invitation update. The original design and functionality remain.
-The frontend and FastAPI backend share one URL. No GitHub Pages setup,
-Formspree, separate API host, or separate frontend deployment is needed.
+Guests open the invitation with their first and last name. Each reserved seat can reply to the reception and, for eligible parties, the wedding ceremony.
+
+The welcome page uses two public photos in `static/assets/photos/`. Replace `couple-1.jpg` and `couple-2.jpg` with portrait JPEGs and update their image descriptions in `static/index.html`. The photo entrance animation respects the visitor’s reduced-motion setting.
 
 ## 1. Make a Neon Free database
 
@@ -30,7 +29,7 @@ Run these commands from the directory containing server.py:
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env.local
+touch .env.local
 mkdir -p private
 cp details.example.json private/details.json
 cp guests.example.csv private/guests.csv
@@ -40,37 +39,26 @@ Edit .env.local:
 
 ```dotenv
 DATABASE_URL="PASTE_YOUR_NEON_CONNECTION_URI"
-WEDDING_PASSWORD="REPLACE_WITH_YOUR_OWN_STRONG_PASSWORD"
 WEDDING_ORIGIN=http://localhost:8000
 ```
 
-The shared wedding password should be a unique, random 16–200 character
-password. Generate one using `python manage.py new-code` or a password manager.
-The .env.local file and private/ directory are excluded by .gitignore AND
-.vercelignore. Never put real passwords, guest lists or private configuration
-in static/ or in Git. Use a private GitHub repository.
+Keep database credentials, guest lists and wedding configuration outside `static/` and Git.
 
 ## 3. Prepare private data
 
 Edit `private/details.json` with the couple's names, date, **reception**
 details, schedule, registry, FAQs and private ceremony details.
-Only the reception information is released after the site password;
-the separate ceremony object is only shown following a verified RSVP by
-an eligible party.
+After name verification, ceremony details are shown only to eligible parties.
 
 Edit `private/guests.csv`:
 
 ```csv
-id,first_name,last_name,seats,ceremony,invitation_code
-party-001,Taylor,Example,2,no,
-party-002,Jordan,Example,4,yes,REPLACE_WITH_UNIQUE_RANDOM_CODE
+id,first_name,last_name,seats,ceremony
+party-001,Taylor,Example,2,no
+party-002,Jordan,Example,4,yes
 ```
 
-Generate each personal code using `python manage.py new-code`.
-A personal code is required for ceremony guests and recommended for all
-guests, because a shared password and name alone do not authenticate people.
-Seats include the primary guest. Replace sample guests and codes.
-Keep IDs unique and stable. The guest list is never loaded into the browser.
+Seats include the primary guest. Keep IDs stable and use a distinct primary guest name for each invitation. Matching ignores capitalization and extra spaces. If two existing parties share a name, use a different primary guest or a distinguishing middle name in the first-name field and tell the party what to enter. Ambiguous matches cannot open either invitation. Existing lists can retain their older invitation-code column, which the importer ignores.
 
 Initialize tables and import the guests into Neon:
 
@@ -90,11 +78,7 @@ testing against real RSVPs.
 uvicorn server:app --host 127.0.0.1 --port 8000
 ```
 
-Open http://localhost:8000. Tap the envelope, enter the password,
-try the guest lookup and submit an RSVP. Try the potluck in a second browser
-session. Check that incorrect passwords do not reveal the date/venue or board.
-Local testing uses the database in .env.local, so test data persists in Neon;
-use a separate test database if possible.
+Open http://localhost:8000 using a test database. Try an unknown name, then try a reception-only guest and a ceremony guest. Submit different attendance choices and reopen each invitation to see its receipt.
 
 ## 5. Push to a NEW private GitHub repository
 
@@ -130,7 +114,6 @@ should appear. Never use `git add -f` for those paths.
 | Name | Value |
 | --- | --- |
 | DATABASE_URL | Your Neon pooled PostgreSQL URI |
-| WEDDING_PASSWORD | Your unique shared invitation password |
 | WEDDING_DETAILS_JSON | The COMPLETE contents of private/details.json (including opening and closing braces) |
 
 6. Click Deploy. You can add the variables later under Settings > Environment
@@ -170,23 +153,12 @@ unchanged by redeploying.
 
 ## Important security and reliability notes
 
-- Password entry and all API requests stay on the same Vercel origin.
-- Backend DB credentials and wedding details remain server-side. The envelope
-  itself is public. Anyone with the shared password can view the reception;
-  personal codes reduce name-guessing risks and protect the ceremony.
-- Session cookies are secure on HTTPS and expire after 8 hours. Lock revokes
-  the session. Changing the site password does not automatically revoke old
-  sessions; use the private Neon SQL console to DELETE FROM sessions and
-  redeploy when rotating the password. Remove old accessible deployments
-  containing stale configuration as needed.
+- Anyone who knows a listed primary guest’s full name can open that party’s invitation and submit its first RSVP. Name attempts are rate-limited.
+- Session cookies are secure on HTTPS and expire after eight hours. Closing the invitation revokes the session.
 - The potluck displays only dishes, servings, categories and allergens to
   unlocked guests. It refreshes every 15 seconds while the tab is visible.
 - A guest cannot resubmit an already-completed RSVP without organizer
-  intervention. No public admin dashboard, automatic email or SMS, or
-  separate ceremony attendance tracking.
-- The application has basic persistent throttling; monitor logs/usage. The
-  shared password is not full user authentication. Review and test on the
-  actual deployed domain before sending invitations, and keep periodic exports.
+  intervention. The RSVP export lists ceremony and reception attendees separately. Older RSVPs count toward the reception and show ceremony attendance as “Not recorded.”
 - If you previously committed real guest information or passwords to GitHub,
   remove public exposure and rotate exposed credentials. Disabling Pages
   alone does not remove public Git history.

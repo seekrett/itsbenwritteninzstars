@@ -14,7 +14,6 @@ const safeHttps = url => {
 const unlockForm = $("#unlock-form");
 const welcome = $("#welcome");
 const invitation = $("#invitation");
-const openButton = $("#open-envelope");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 let opening = false;
 let claim = null;
@@ -40,7 +39,7 @@ async function api(path, body, options = {}) {
   const data = await response.json().catch(() => ({}));
   if (response.status === 401 && !options.login) {
     // Remove all protected content from the page if the session expires.
-    location.replace("/?unlock=1");
+    location.replace("/");
     throw new Error("Please unlock the invitation again.");
   }
   if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Something went wrong. Please check your entries and try again.");
@@ -53,9 +52,6 @@ function populate(config) {
     node.textContent = value ?? "";
   });
   document.title = `${config.couple.names} | Our Wedding`;
-  // The real names and date only populate after authenticated unlock.
-  $(".mini-names").textContent = config.couple.names;
-  $(".mini-date").textContent = config.event.date;
   const directions = safeHttps(config.event.directionsUrl);
   if (directions) {
     $("#directions-link").href = directions;
@@ -108,28 +104,18 @@ function revealSections() {
   });
 }
 
-function showPassword() {
-  unlockForm.hidden = false;
-  $("#wedding-password").focus({preventScroll: false});
-}
-openButton.addEventListener("click", showPassword);
-if (new URLSearchParams(location.search).get("unlock") === "1") showPassword();
-
 unlockForm.addEventListener("submit", async event => {
   event.preventDefault();
   if (opening) return;
   opening = true;
   busy(unlockForm, true);
-  report(unlockForm, "Unlocking…");
+  report(unlockForm, "Finding your invitation…");
   try {
-    await api("unlock", {password: $("#wedding-password").value}, {login: true});
-    $("#wedding-password").value = "";
-    const config = await api("invitation");
-    populate(config);
-    unlockForm.hidden = true;
-    openButton.disabled = true;
-    welcome.classList.add("opening");
-    if (!reducedMotion.matches) await new Promise(resolve => setTimeout(resolve, 1250));
+    const data = await api("unlock", {
+      first_name: $("#first-name").value, last_name: $("#last-name").value
+    }, {login: true});
+    populate(data.invitation);
+    prepareRSVP(data);
     welcome.hidden = true;
     invitation.hidden = false;
     window.scrollTo(0, 0);
@@ -161,87 +147,74 @@ $("#close-invitation").addEventListener("click", async () => {
 // A restored browser-history page must not expose a previously unlocked document.
 window.addEventListener("pageshow", event => { if (event.persisted) location.reload(); });
 
-const lookup = $("#lookup-form");
 const rsvp = $("#rsvp-form");
 const confirmation = $("#rsvp-confirmation");
 
-function resetGuest() {
-  claim = null;
-  rsvp.reset();
-  lookup.reset();
-  $("#guest-seats").replaceChildren();
-  $("#ceremony-invitation").hidden = true;
-  ["time", "venue", "address", "note"].forEach(key => { $("#ceremony-" + key).textContent = ""; });
-  confirmation.hidden = true;
-  rsvp.hidden = true;
-  lookup.hidden = false;
-  report(lookup, "");
-  $("#first-name").focus();
-}
-$("#different-guest").addEventListener("click", resetGuest);
-$("#another-guest").addEventListener("click", resetGuest);
-
 function showReceipt(data, previous = false) {
   claim = null;
-  lookup.hidden = true;
   rsvp.hidden = true;
   confirmation.hidden = false;
-  const count = data.attending_count;
-  $("#rsvp-receipt").textContent = (previous ? "Your RSVP is already on file. " : "Your RSVP has been saved. ") +
-    (count === 0 ? "We've recorded that your party cannot attend." : `${count} ${count === 1 ? "guest" : "guests"} attending the reception.`);
-  $("#ceremony-invitation").hidden = !data.ceremony;
-  ["time", "venue", "address", "note"].forEach(key => {
-    $("#ceremony-" + key).textContent = data.ceremony?.[key] ?? "";
-  });
-  rsvp.reset();
-  $("#guest-seats").replaceChildren();
+  const parts = [previous ? "Your RSVP is already on file." : "Your RSVP has been saved."];
+  parts.push(`Reception: ${data.reception} attending.`);
+  if (!$("#ceremony-invitation").hidden) {
+    parts.push(data.ceremony === null ? "Your earlier RSVP did not record ceremony attendance." : `Ceremony: ${data.ceremony} attending.`);
+  }
+  $("#rsvp-receipt").textContent = parts.join(" ");
+  if (!previous) {
+    confirmation.tabIndex = -1;
+    confirmation.focus();
+  }
 }
 
-function seatRow(index, primaryName) {
+function seatRow(index, primaryName, ceremony) {
   const field = make("fieldset", null, "guest-seat");
-  field.append(make("legend", index === 0 ? primaryName + " (primary guest)" : "Guest " + (index + 1)));
-  const select = make("select");
-  select.required = true;
-  select.setAttribute("aria-label", "Attendance for seat " + (index + 1));
-  [["", "Choose attendance"], ["yes", "Joyfully accepts"], ["no", "Regretfully declines"]].forEach(([value, label]) => {
-    const opt = make("option", label); opt.value = value; select.append(opt);
+  field.append(make("legend", index === 0 ? primaryName : "Guest " + (index + 1)));
+  const choices = ceremony ? [["ceremony", "Wedding ceremony"]] : [];
+  choices.push(["reception", "Reception"], ["decline", "Unable to attend"]);
+  const inputs = choices.map(([value, text]) => {
+    const label = make("label", null, "event-choice");
+    const box = make("input");
+    box.type = "checkbox";
+    box.value = value;
+    label.append(box, text);
+    field.append(label);
+    return box;
   });
-  const input = make("input");
-  input.setAttribute("aria-label", "Name for guest " + (index + 1));
-  input.maxLength = 160;
-  input.placeholder = "Full name";
-  input.dataset.seatName = "";
-  if (index === 0) { input.value = primaryName; input.readOnly = true; input.hidden = true; }
-  select.addEventListener("change", () => {
-    if (index !== 0) input.required = select.value === "yes";
-    if (index !== 0) input.placeholder = select.value === "no" ? "Name (optional if not attending)" : "Full name";
-  });
-  field.append(select, input);
+  const name = make("input");
+  name.dataset.seatName = "";
+  name.maxLength = 160;
+  name.setAttribute("aria-label", "Full name for guest " + (index + 1));
+  name.placeholder = "Guest’s full name";
+  name.hidden = true;
+  if (!index) name.value = primaryName;
+  field.append(name);
+  function update(changed) {
+    if (changed?.checked) {
+      for (const box of inputs) {
+        if (box !== changed && (box.value === "decline" || changed.value === "decline")) box.checked = false;
+      }
+    }
+    inputs[0].setCustomValidity(inputs.some(box => box.checked) ? "" : "Please choose attendance for this guest.");
+    name.required = index > 0 && inputs.some(box => box.checked && box.value !== "decline");
+    name.hidden = !name.required;
+  }
+  inputs.forEach(box => box.addEventListener("change", () => update(box)));
+  update();
   return field;
 }
-lookup.addEventListener("submit", async event => {
-  event.preventDefault();
-  busy(lookup, true);
-  report(lookup, "Looking for your invitation…");
-  try {
-    const data = await api("guest/lookup", {
-      first_name: $("#first-name").value,
-      last_name: $("#last-name").value,
-      code: $("#party-code").value
-    });
-    $("#party-code").value = "";
-    if (data.already_replied) { showReceipt(data, true); return; }
-    claim = data.claim;
-    $("#reserved-seats").textContent = `Congratulations, ${data.name}! We reserved ${data.seats} ${data.seats === 1 ? "seat" : "seats"} for you and your party.`;
-    $("#guest-seats").replaceChildren();
-    for (let i = 0; i < data.seats; i++) $("#guest-seats").append(seatRow(i, data.name));
-    lookup.hidden = true;
-    rsvp.hidden = false;
-    report(rsvp, "");
-    $("#contact-method").focus();
-  } catch (error) { report(lookup, error.message, "error"); }
-  finally { busy(lookup, false); }
-});
+
+function prepareRSVP(data) {
+  $("#ceremony-invitation").hidden = !data.ceremony;
+  for (const key of ["time", "venue", "address", "note"]) {
+    $("#ceremony-" + key).textContent = data.ceremony?.[key] ?? "";
+  }
+  if (data.ceremony) $(".intro-line").textContent = "We invite you to celebrate the wedding of";
+  if (data.receipt) { showReceipt(data.receipt, true); return; }
+  claim = data.claim;
+  $("#reserved-seats").textContent = `${data.name}, we reserved ${data.seats} ${data.seats === 1 ? "seat" : "seats"} for your invitation.`;
+  for (let i = 0; i < data.seats; i++) $("#guest-seats").append(seatRow(i, data.name, data.ceremony));
+  rsvp.hidden = false;
+}
 $("#contact-method").addEventListener("change", updateContact);
 function updateContact() {
   const email = $("#contact-method").value === "email";
@@ -257,8 +230,9 @@ rsvp.addEventListener("submit", async event => {
   busy(rsvp, true);
   report(rsvp, "Saving your RSVP…");
   const seats = Array.from($("#guest-seats").children).map(field => ({
-    name: $("input", field).value,
-    attending: $("select", field).value === "yes"
+    name: $("[data-seat-name]", field).value,
+    reception: $('input[value="reception"]', field).checked,
+    ceremony: $('input[value="ceremony"]', field)?.checked ?? false
   }));
   try {
     const data = await api("rsvp", {

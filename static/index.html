@@ -14,33 +14,28 @@
   <noscript><p class="noscript">Please enable JavaScript to open the invitation and view our wedding details.</p></noscript>
   <section id="welcome" class="welcome" aria-label="Open your invitation">
     <div class="welcome-content">
-      <p class="eyebrow">Together with our families</p>
-      <h1>A little love letter<span>.</span></h1>
-      <p class="welcome-note">Especially for you, with love.</p>
-      <button id="open-envelope" class="envelope-button" type="button" aria-label="Open your wedding invitation" aria-controls="invitation">
-        <span class="envelope" aria-hidden="true">
-          <span class="envelope-back"></span>
-          <span class="envelope-letter">
-            <span class="letter-border"></span>
-            <span class="mini-kicker">The wedding of</span>
-            <span class="mini-names">You’re invited</span>
-            <span class="mini-date">With love</span>
-          </span>
-          <span class="envelope-pocket"></span>
-          <span class="envelope-flap"></span>
-          <span class="seal"><span>♥</span></span>
-        </span>
-        <span class="open-label">Tap to open <span aria-hidden="true">↗</span></span>
-      </button>
-      <form id="unlock-form" class="form-card unlock-card" hidden>
+      <div class="welcome-art">
+        <p class="eyebrow">Together with our families</p>
+        <h1>A little love letter<span>.</span></h1>
+        <div class="photo-pair">
+          <figure><img src="assets/photos/couple-1.jpg" alt="Illustrated lavender hills under the stars" width="480" height="540"></figure>
+          <figure><img src="assets/photos/couple-2.jpg" alt="Illustrated sage hills at dusk" width="480" height="540"></figure>
+          <span class="sparkle sparkle-one" aria-hidden="true">✧</span>
+          <span class="sparkle sparkle-two" aria-hidden="true">✦</span>
+        </div>
+        <p class="welcome-note">#ItsBENWrittenInZStars</p>
+      </div>
+      <form id="unlock-form" class="form-card unlock-card">
+        <span class="card-star" aria-hidden="true">✦</span>
         <h2>Open your invitation</h2>
-        <p>Enter the password included with your invitation.</p>
-        <label for="wedding-password">Invitation password</label>
-        <input id="wedding-password" type="password" autocomplete="current-password" required maxlength="200">
-        <button class="button primary full" type="submit">Unlock invitation →</button>
+        <p>Enter the primary guest’s name as it appears on your invitation.</p>
+        <label for="first-name">First name</label>
+        <input id="first-name" autocomplete="given-name" required maxlength="80">
+        <label for="last-name">Last name</label>
+        <input id="last-name" autocomplete="family-name" required maxlength="80">
+        <button class="button primary full" type="submit">Open my invitation →</button>
         <p class="form-status" role="status" aria-live="polite"></p>
       </form>
-      <p id="welcome-status" role="status" class="form-status"></p>
     </div>
   </section>
 
@@ -53,7 +48,7 @@
         <a href="#potluck">Potluck</a>
         <a href="#registry">Registry</a>
       </nav>
-      <button id="close-invitation" class="text-button" type="button" aria-label="Lock invitation and return to envelope">↶ <span>Lock</span></button>
+      <button id="close-invitation" class="text-button" type="button" aria-label="Close invitation and return to name entry">↶ <span>Close</span></button>
     </header>
     <main id="top">
       <section class="hero" aria-labelledby="hero-heading">
@@ -100,18 +95,11 @@
             <p class="aside-note">Please include everyone covered by your invitation and let us know of any dietary needs.</p>
           </div>
           <div class="form-card reveal">
-            <form id="lookup-form">
-              <h3>Find your invitation</h3>
-              <p class="form-help">Enter the primary guest's name exactly as it appears on your invitation.</p>
-              <div class="form-row">
-                <div><label for="first-name">First name</label><input id="first-name" autocomplete="given-name" required maxlength="80"></div>
-                <div><label for="last-name">Last name</label><input id="last-name" autocomplete="family-name" required maxlength="80"></div>
+              <div id="ceremony-invitation" class="ceremony-invitation" hidden>
+                <p class="eyebrow">The wedding ceremony</p><h3>You're invited to our ceremony</h3>
+                <p id="ceremony-time"></p><p id="ceremony-venue"></p><p id="ceremony-address"></p>
+                <p id="ceremony-note"></p>
               </div>
-              <label for="party-code">Personal invitation code (if provided)</label>
-              <input id="party-code" autocomplete="off" maxlength="120" placeholder="Optional unless included in your invitation">
-              <button class="button primary full" type="submit">Find my invitation →</button>
-              <p class="form-status" role="status" aria-live="polite"></p>
-            </form>
             <form id="rsvp-form" hidden>
               <div class="guest-confirmation" role="status"><h3>You're on the guest list!</h3><p id="reserved-seats"></p></div>
               <label for="contact-method">Best way to reach you</label>
@@ -119,25 +107,18 @@
               <label for="guest-contact" id="guest-contact-label">Email address</label>
               <input id="guest-contact" required type="email" autocomplete="email" maxlength="200">
               <h3 class="guest-heading">Who will attend?</h3>
-              <p class="form-help">Mark each reserved seat as attending or not attending. Add names for your additional guests.</p>
+              <p class="form-help">Choose the events each guest will attend, or select “Unable to attend.”</p>
               <div id="guest-seats"></div>
               <label for="diet">Dietary restrictions (optional)</label>
               <textarea id="diet" rows="2" maxlength="500"></textarea>
               <label for="message">A note for us (optional)</label>
               <textarea id="message" rows="3" maxlength="1000"></textarea>
               <button class="button primary full" type="submit">Send RSVP →</button>
-              <button id="different-guest" class="text-button back-guest" type="button">← Search another name</button>
               <p class="form-status" role="status" aria-live="polite"></p>
             </form>
             <div id="rsvp-confirmation" class="guest-confirmation" role="status" hidden>
               <h3>Thank you for replying!</h3><p id="rsvp-receipt"></p>
-              <div id="ceremony-invitation" class="ceremony-invitation" hidden>
-                <p class="eyebrow">An extra invitation</p><h3>You're also invited to our wedding!</h3>
-                <p id="ceremony-time"></p><p id="ceremony-venue"></p><p id="ceremony-address"></p>
-                <p id="ceremony-note"></p>
-              </div>
               <p class="form-help">Need to change your RSVP? Please contact the couple.</p>
-              <button id="another-guest" class="text-button" type="button">← Find another invitation</button>
             </div>
           </div>
         </div>
