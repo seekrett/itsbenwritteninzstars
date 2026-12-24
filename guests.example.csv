@@ -1,0 +1,3 @@
+id,first_name,last_name,seats,ceremony,invitation_code
+sample-1,Taylor,Example,2,no,
+sample-2,Jordan,Example,4,yes,EXAMPLE-NOT-A-REAL-CODE

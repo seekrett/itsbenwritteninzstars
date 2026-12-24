@@ -1,0 +1,7 @@
+[tool.vercel]
+entrypoint = "server:app"
+
+# The invitation's public assets can be served by FastAPI. Keeping the
+# static mount in the function ensures our security headers are applied.
+[tool.vercel.fastapi.static]
+cdn = false

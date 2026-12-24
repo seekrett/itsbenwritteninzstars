@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Our Wedding | You're Invited</title>
   <link rel="stylesheet" href="css/styles.css">
-  <script defer src="js/config.js"></script>
+  <link rel="stylesheet" href="css/private.css">
   <script defer src="js/app.js"></script>
 </head>
 <body>
@@ -23,16 +23,24 @@
           <span class="envelope-letter">
             <span class="letter-border"></span>
             <span class="mini-kicker">The wedding of</span>
-            <span class="mini-names" data-bind="couple.names"></span>
-            <span class="mini-date" data-bind="event.date"></span>
+            <span class="mini-names">You’re invited</span>
+            <span class="mini-date">With love</span>
           </span>
           <span class="envelope-pocket"></span>
           <span class="envelope-flap"></span>
-          <span class="seal"><span data-bind="couple.initials"></span></span>
+          <span class="seal"><span>♥</span></span>
         </span>
         <span class="open-label">Tap to open <span aria-hidden="true">↗</span></span>
       </button>
-      <span class="welcome-date" data-bind="event.date"></span>
+      <form id="unlock-form" class="form-card unlock-card" hidden>
+        <h2>Open your invitation</h2>
+        <p>Enter the password included with your invitation.</p>
+        <label for="wedding-password">Invitation password</label>
+        <input id="wedding-password" type="password" autocomplete="current-password" required maxlength="200">
+        <button class="button primary full" type="submit">Unlock invitation →</button>
+        <p class="form-status" role="status" aria-live="polite"></p>
+      </form>
+      <p id="welcome-status" role="status" class="form-status"></p>
     </div>
   </section>
 
@@ -45,7 +53,7 @@
         <a href="#potluck">Potluck</a>
         <a href="#registry">Registry</a>
       </nav>
-      <button id="close-invitation" class="text-button" type="button" aria-label="Return to envelope">↶ <span>Envelope</span></button>
+      <button id="close-invitation" class="text-button" type="button" aria-label="Lock invitation and return to envelope">↶ <span>Lock</span></button>
     </header>
     <main id="top">
       <section class="hero" aria-labelledby="hero-heading">
@@ -54,7 +62,7 @@
           <div class="botanical botanical-right" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <div class="hero-content">
             <p class="eyebrow">Together with our families</p>
-            <p class="intro-line">We invite you to celebrate the wedding of</p>
+            <p class="intro-line">We invite you to celebrate the wedding reception of</p>
             <h1 id="hero-heading" tabindex="-1"><span data-bind="couple.first"></span><em>&amp;</em><span data-bind="couple.second"></span></h1>
             <div class="ornament" aria-hidden="true">✦</div>
             <p class="hero-date" data-bind="event.date"></p>
@@ -77,7 +85,7 @@
           <article class="detail-card reveal"><span class="detail-icon" aria-hidden="true">❋</span><h3>What to wear</h3><p class="detail-main" data-bind="event.attire"></p><p data-bind="event.attireNote"></p><div class="swatches" aria-label="Lavender, sage, cream"><span></span><span></span><span></span></div></article>
         </div>
         <div class="timeline-wrap reveal">
-          <h3>The order of the day</h3>
+          <h3>Reception schedule</h3>
           <ol id="schedule" class="timeline"></ol>
         </div>
       </section>
@@ -91,29 +99,47 @@
             <div class="little-rule"></div>
             <p class="aside-note">Please include everyone covered by your invitation and let us know of any dietary needs.</p>
           </div>
-          <form id="rsvp-form" class="form-card reveal">
-            <label for="guest-name">Full name</label>
-            <input id="guest-name" name="name" autocomplete="name" placeholder="Your full name" required maxlength="120">
-            <label for="guest-email">Email address</label>
-            <input id="guest-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required maxlength="200">
-            <fieldset><legend>Will you attend?</legend><div class="radio-options">
-              <label><input type="radio" name="attendance" value="Yes" required> Joyfully accepts</label>
-              <label><input type="radio" name="attendance" value="No" required> Regretfully declines</label>
-            </div></fieldset>
-            <div id="attending-fields" hidden>
-              <label for="guest-count">Total guests, including you</label>
-              <select id="guest-count" name="party_size"></select>
-              <label for="other-guests">Other guest names (if applicable)</label>
-              <input id="other-guests" name="other_guests" placeholder="Names of invited guests" maxlength="300">
+          <div class="form-card reveal">
+            <form id="lookup-form">
+              <h3>Find your invitation</h3>
+              <p class="form-help">Enter the primary guest's name exactly as it appears on your invitation.</p>
+              <div class="form-row">
+                <div><label for="first-name">First name</label><input id="first-name" autocomplete="given-name" required maxlength="80"></div>
+                <div><label for="last-name">Last name</label><input id="last-name" autocomplete="family-name" required maxlength="80"></div>
+              </div>
+              <label for="party-code">Personal invitation code (if provided)</label>
+              <input id="party-code" autocomplete="off" maxlength="120" placeholder="Optional unless included in your invitation">
+              <button class="button primary full" type="submit">Find my invitation →</button>
+              <p class="form-status" role="status" aria-live="polite"></p>
+            </form>
+            <form id="rsvp-form" hidden>
+              <div class="guest-confirmation" role="status"><h3>You're on the guest list!</h3><p id="reserved-seats"></p></div>
+              <label for="contact-method">Best way to reach you</label>
+              <select id="contact-method"><option value="email">Email</option><option value="phone">Phone</option></select>
+              <label for="guest-contact" id="guest-contact-label">Email address</label>
+              <input id="guest-contact" required type="email" autocomplete="email" maxlength="200">
+              <h3 class="guest-heading">Who will attend?</h3>
+              <p class="form-help">Mark each reserved seat as attending or not attending. Add names for your additional guests.</p>
+              <div id="guest-seats"></div>
               <label for="diet">Dietary restrictions (optional)</label>
-              <textarea id="diet" name="dietary_restrictions" rows="2" placeholder="Allergies or dietary needs" maxlength="500"></textarea>
+              <textarea id="diet" rows="2" maxlength="500"></textarea>
+              <label for="message">A note for us (optional)</label>
+              <textarea id="message" rows="3" maxlength="1000"></textarea>
+              <button class="button primary full" type="submit">Send RSVP →</button>
+              <button id="different-guest" class="text-button back-guest" type="button">← Search another name</button>
+              <p class="form-status" role="status" aria-live="polite"></p>
+            </form>
+            <div id="rsvp-confirmation" class="guest-confirmation" role="status" hidden>
+              <h3>Thank you for replying!</h3><p id="rsvp-receipt"></p>
+              <div id="ceremony-invitation" class="ceremony-invitation" hidden>
+                <p class="eyebrow">An extra invitation</p><h3>You're also invited to our wedding!</h3>
+                <p id="ceremony-time"></p><p id="ceremony-venue"></p><p id="ceremony-address"></p>
+                <p id="ceremony-note"></p>
+              </div>
+              <p class="form-help">Need to change your RSVP? Please contact the couple.</p>
+              <button id="another-guest" class="text-button" type="button">← Find another invitation</button>
             </div>
-            <label for="message">A note for us (optional)</label>
-            <textarea id="message" name="message" rows="3" placeholder="Send a little love…" maxlength="1000"></textarea>
-            <input class="honeypot" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
-            <button class="button primary full" type="submit">Send RSVP <span aria-hidden="true">→</span></button>
-            <p class="form-status" role="status" aria-live="polite"></p>
-          </form>
+          </div>
         </div>
       </section>
 
@@ -126,15 +152,18 @@
         <div class="split potluck-split">
           <div class="potluck-board reveal">
             <h3>What's on the table</h3>
-            <p>Ideas for a little inspiration. Bring enough to share and include any major allergens.</p>
+            <p>See what others are bringing. Please include any major allergens.</p>
+            <p id="potluck-board-status" class="form-status" role="status"></p>
+            <button id="refresh-potluck" type="button" class="text-button">↻ Refresh dishes</button>
             <div class="food-list" id="food-list"></div>
-            <div class="claimed" id="claimed-wrap" hidden><h4>Planned dishes</h4><ul id="claimed-dishes"></ul><p>Updated by the couple; not a live list.</p></div>
+
           </div>
           <form id="potluck-form" class="form-card reveal">
             <label for="cook-name">Your name</label>
             <input id="cook-name" name="name" autocomplete="name" required maxlength="120" placeholder="Your full name">
             <label for="cook-email">Email address</label>
             <input id="cook-email" name="email" type="email" autocomplete="email" required maxlength="200" placeholder="you@example.com">
+            <p class="form-help">Your name and email are visible only to the organizers.</p>
             <label for="category">Dish category</label>
             <select id="category" name="category" required><option value="">Select a category</option></select>
             <label for="dish">What are you bringing?</label>
@@ -145,7 +174,7 @@
             </div>
             <label for="food-note">Notes (optional)</label>
             <textarea id="food-note" name="notes" rows="2" maxlength="500" placeholder="Reheating, ingredients, etc."></textarea>
-            <input class="honeypot" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+
             <button class="button primary full" type="submit">Sign up for potluck <span aria-hidden="true">→</span></button>
             <p class="form-status" role="status" aria-live="polite"></p>
           </form>

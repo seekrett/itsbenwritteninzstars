@@ -1,0 +1,31 @@
+{
+  "couple": {"first": "Alex", "second": "Jamie", "names": "Alex & Jamie", "initials": "A · J"},
+  "event": {
+    "date": "Saturday, June 12, 2027",
+    "time": "5:30 PM – reception",
+    "location": "Pennsylvania",
+    "venue": "Reception venue placeholder",
+    "address": "Reception address placeholder",
+    "directionsUrl": "",
+    "attire": "Garden cocktail attire",
+    "attireNote": "Soft, romantic colors encouraged.",
+    "rsvpDeadline": "May 15, 2027",
+    "contactEmail": ""
+  },
+  "schedule": [
+    {"time": "5:15 PM", "title": "Reception guest arrival"},
+    {"time": "5:30 PM", "title": "Dinner & celebration"}
+  ],
+  "registry": [{"name": "Our wedding registry", "description": "A few wishes for our home together", "url": ""}],
+  "faq": [
+    {"question": "Can I bring a plus-one?", "answer": "Please sign up only for the seats reserved for your invitation."},
+    {"question": "Do I need to bring a dish?", "answer": "No! Potluck contributions are completely optional."},
+    {"question": "Where should I park?", "answer": "Ask the couple for parking information."}
+  ],
+  "ceremony": {
+    "time": "3:30 PM – ceremony",
+    "venue": "Private ceremony venue placeholder",
+    "address": "Private ceremony address placeholder",
+    "note": "Please arrive 15 minutes early. We look forward to seeing you!"
+  }
+}
