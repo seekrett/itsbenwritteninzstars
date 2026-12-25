@@ -8,8 +8,10 @@ import re
 import psycopg
 from pathlib import Path
 from contextlib import asynccontextmanager
+from datetime import UTC, date, datetime, time as clock_time
 from typing import List, Literal
 from urllib.parse import urlsplit
+from zoneinfo import ZoneInfo
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
@@ -155,6 +157,66 @@ def unlock(body: Lookup, request: Request, response: Response):
         "receipt": attendance_summary(json.loads(existing["seats_json"])) if existing else None,
         "claim": claim,
     }
+
+def calendar_text(value):
+    return (value.replace("\\", "\\\\").replace("\r\n", "\n").replace("\r", "\n")
+            .replace("\n", "\\n").replace(";", "\\;").replace(",", "\\,"))
+
+def fold_calendar_line(line):
+    folded = []
+    width = 0
+    for character in line:
+        size = len(character.encode("utf-8"))
+        if width + size > 75:
+            folded.append("\r\n ")
+            width = 1
+        folded.append(character)
+        width += size
+    return "".join(folded)
+
+@app.get("/api/calendar")
+def download_calendar(request: Request):
+    current = session(request)
+    with connect() as db:
+        guest = db.execute("SELECT ceremony FROM guests WHERE id=%s", (current["guest_id"],)).fetchone()
+    if guest is None:
+        raise HTTPException(401, "Please unlock the invitation first.")
+
+    event = CONFIG["event"]
+    if "calendarDate" in event:
+        day = date.fromisoformat(event["calendarDate"])
+    else:
+        day = datetime.strptime(event["date"], "%A, %B %d, %Y").date()
+    zone = ZoneInfo(event.get("timeZone", "America/New_York"))
+    start = datetime.combine(day, clock_time(16 if guest["ceremony"] else 18), zone)
+    end = datetime.combine(day, clock_time(21), zone)
+    title = "Wedding Ceremony and Reception" if guest["ceremony"] else "Wedding Reception"
+    location = ", ".join(filter(None, (event["venue"], event["address"])))
+    description = ""
+    if guest["ceremony"]:
+        ceremony = CONFIG["ceremony"]
+        description = f"Reception at 6:00 PM: {location}"
+        location = ", ".join(filter(None, (ceremony["venue"], ceremony["address"]))) or location
+    lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Wedding Invitation//Calendar//EN",
+        "BEGIN:VEVENT",
+        f"UID:wedding-{day.isoformat()}@{parsed_origin.hostname}",
+        f"DTSTAMP:{datetime.now(UTC):%Y%m%dT%H%M%SZ}",
+        f"DTSTART:{start.astimezone(UTC):%Y%m%dT%H%M%SZ}",
+        f"DTEND:{end.astimezone(UTC):%Y%m%dT%H%M%SZ}",
+        "SUMMARY:" + calendar_text(f"{CONFIG['couple']['names']} · {title}"),
+        "LOCATION:" + calendar_text(location),
+    ]
+    if description:
+        lines.append("DESCRIPTION:" + calendar_text(description))
+    lines.extend(("END:VEVENT", "END:VCALENDAR"))
+    return Response(
+        "\r\n".join(map(fold_calendar_line, lines)) + "\r\n",
+        media_type="text/calendar",
+        headers={"Content-Disposition": 'attachment; filename="wedding.ics"'},
+    )
 
 @app.post("/api/lock")
 def lock(request: Request, response: Response):

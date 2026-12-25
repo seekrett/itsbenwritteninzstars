@@ -3,8 +3,16 @@
 .unlock-card h2 { font-size: 1.85rem; margin-bottom: 8px; }
 .unlock-card > p:first-of-type { color: var(--muted); font-size: .9rem; margin-bottom: 14px; }
 .form-help { color: var(--muted); font-size: .85rem; margin: 8px 0 15px; }
+#rsvp-instructions > p { color: var(--muted); }
 .guest-confirmation { background: #e8eee4; border: 1px solid #c7d4c2; padding: 18px; margin-bottom: 18px; }
 .guest-confirmation h3 { margin-bottom: 8px; color: var(--sage-dark); }
+#rsvp-confirmation { position: relative; }
+.rsvp-confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.rsvp-confetti span { position: absolute; top: 40%; left: 50%; width: 6px; height: 10px; border-radius: 2px; }
+.rsvp-confetti span:nth-child(even) { width: 7px; height: 7px; border-radius: 50%; }
+@media (prefers-reduced-motion: reduce) {
+  .rsvp-confetti { display: none; }
+}
 .guest-heading { font-size: 1.4rem; margin: 15px 0 6px; }
 .guest-seat { border: 1px solid var(--line); padding: 12px; margin: 0 0 13px; }
 .guest-seat legend { padding: 0 6px; }

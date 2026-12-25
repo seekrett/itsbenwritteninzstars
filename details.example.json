@@ -2,7 +2,9 @@
   "couple": {"first": "Alex", "second": "Jamie", "names": "Alex & Jamie", "initials": "A · J"},
   "event": {
     "date": "Saturday, June 12, 2027",
-    "time": "5:30 PM – reception",
+    "calendarDate": "2027-06-12",
+    "timeZone": "America/New_York",
+    "time": "6:00 PM – reception",
     "location": "Pennsylvania",
     "venue": "Reception venue placeholder",
     "address": "Reception address placeholder",
@@ -13,8 +15,8 @@
     "contactEmail": ""
   },
   "schedule": [
-    {"time": "5:15 PM", "title": "Reception guest arrival"},
-    {"time": "5:30 PM", "title": "Dinner & celebration"}
+    {"time": "5:45 PM", "title": "Reception guest arrival"},
+    {"time": "6:00 PM", "title": "Dinner & celebration"}
   ],
   "registry": [{"name": "Our wedding registry", "description": "A few wishes for our home together", "url": ""}],
   "faq": [
@@ -23,7 +25,7 @@
     {"question": "Where should I park?", "answer": "Ask the couple for parking information."}
   ],
   "ceremony": {
-    "time": "3:30 PM – ceremony",
+    "time": "4:00 PM – ceremony",
     "venue": "Private ceremony venue placeholder",
     "address": "Private ceremony address placeholder",
     "note": "Please arrive 15 minutes early. We look forward to seeing you!"

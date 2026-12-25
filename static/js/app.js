@@ -161,17 +161,44 @@ const confirmation = $("#rsvp-confirmation");
 function showReceipt(data, previous = false) {
   claim = null;
   rsvpPanel.hidden = true;
+  $("#rsvp-heading").textContent = "Your RSVP";
+  $("#rsvp-instructions").hidden = true;
+  $("#rsvp-link-label").textContent = "View RSVP confirmation";
   confirmation.hidden = false;
-  const parts = [previous ? "Your RSVP is already on file." : "Your RSVP has been saved."];
+  const parts = ["Thank you for replying!"];
   parts.push(`Reception: ${data.reception} attending.`);
   if (!$("#ceremony-invitation").hidden) {
     parts.push(data.ceremony === null ? "Your earlier RSVP did not record ceremony attendance." : `Ceremony: ${data.ceremony} attending.`);
   }
   $("#rsvp-receipt").textContent = parts.join(" ");
   if (!previous) {
-    confirmation.tabIndex = -1;
-    confirmation.focus();
+    $("#rsvp-confirmation-heading").focus();
+    celebrateRSVP();
   }
+}
+
+function celebrateRSVP() {
+  if (reducedMotion.matches || !Element.prototype.animate) return;
+  const confetti = make("div", null, "rsvp-confetti");
+  confetti.setAttribute("aria-hidden", "true");
+  confirmation.append(confetti);
+  const {width, height} = confetti.getBoundingClientRect();
+  const colors = ["#9d74b3", "#789969", "#bb8b41", "#d88ca1"];
+  const animations = [];
+  for (let index = 0; index < 32; index++) {
+    const piece = make("span");
+    confetti.append(piece);
+    const spread = (Math.random() - 0.5) * width * 0.95;
+    const rise = height * (0.15 + Math.random() * 0.2);
+    const spin = 120 + Math.random() * 360;
+    const backgroundColor = colors[index % colors.length];
+    animations.push(piece.animate([
+      {transform: "scale(0.3)", opacity: 0, backgroundColor},
+      {transform: `translate(${spread * 0.55}px, ${-rise}px) rotate(${spin / 2}deg)`, opacity: 1, offset: 0.35, backgroundColor},
+      {transform: `translate(${spread}px, ${height * 0.6}px) rotate(${spin}deg)`, opacity: 0, backgroundColor}
+    ], {duration: 800 + Math.random() * 450, delay: Math.random() * 130, fill: "both"}).finished);
+  }
+  Promise.allSettled(animations).then(() => confetti.remove());
 }
 
 function seatRow(index, primaryName, ceremony) {

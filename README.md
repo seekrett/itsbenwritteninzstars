@@ -49,6 +49,11 @@ Keep database credentials, guest lists and wedding configuration outside `static
 Edit `private/details.json` with the couple's names, date, **reception**
 details, schedule, registry, FAQs and private ceremony details.
 After name verification, ceremony details are shown only to eligible parties.
+The calendar download uses `event.calendarDate` (YYYY-MM-DD) and
+`event.timeZone` (an IANA time zone). Existing configurations can use the
+English display date (e.g. `Friday, January 29, 2027`) and default to
+`America/New_York`. The calendar starts at 4 PM for ceremony guests and 6 PM
+for reception-only guests. Both invitations end at 9 PM.
 
 Edit `private/guests.csv`:
 

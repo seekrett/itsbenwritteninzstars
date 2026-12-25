@@ -70,7 +70,7 @@
             <div class="ornament" aria-hidden="true">✦</div>
             <p class="hero-date" data-bind="event.date"></p>
             <p class="hero-location" data-bind="event.location"></p>
-            <a class="button primary" href="#rsvp">Kindly RSVP <span aria-hidden="true">→</span></a>
+            <a class="button primary" href="#rsvp"><span id="rsvp-link-label">Kindly RSVP</span> <span aria-hidden="true">→</span></a>
             <p class="welcome-note">#ItsBENWrittenInZStars</p>
           </div>
           <div class="photo-pair">
@@ -90,7 +90,7 @@
           <p>We can't wait to share this day with our favorite people.</p>
         </div>
         <div class="detail-grid">
-          <article class="detail-card reveal"><span class="detail-icon" aria-hidden="true">✧</span><h3>When</h3><p class="detail-main" data-bind="event.date"></p><p data-bind="event.time"></p></article>
+          <article class="detail-card reveal"><span class="detail-icon" aria-hidden="true">✧</span><h3>When</h3><p class="detail-main" data-bind="event.date"></p><p data-bind="event.time"></p><a class="inline-link" href="/api/calendar" download="wedding.ics">Add to calendar <span aria-hidden="true">↓</span></a></article>
           <article class="detail-card reveal"><span class="detail-icon" aria-hidden="true">⌂</span><h3>Where</h3><p class="detail-main" data-bind="event.venue"></p><p data-bind="event.address"></p><a id="directions-link" class="inline-link" hidden target="_blank" rel="noopener noreferrer">Get directions ↗</a></article>
           <article class="detail-card reveal"><span class="detail-icon" aria-hidden="true">❋</span><h3>What to wear</h3><p class="detail-main" data-bind="event.attire"></p><p data-bind="event.attireNote"></p><div class="swatches" aria-label="Lavender, sage, cream"><span></span><span></span><span></span></div></article>
         </div>
@@ -104,10 +104,12 @@
         <div class="split">
           <div class="section-heading left reveal">
             <p class="eyebrow">Your presence is our present</p>
-            <h2>Will you join us?</h2>
-            <p>We would love to celebrate with you. Kindly reply by <strong data-bind="event.rsvpDeadline"></strong>.</p>
-            <div class="little-rule"></div>
-            <p class="aside-note">Please include everyone covered by your invitation and let us know of any dietary needs.</p>
+            <h2 id="rsvp-heading">Will you join us?</h2>
+            <div id="rsvp-instructions">
+              <p>We would love to celebrate with you. Kindly reply by <strong data-bind="event.rsvpDeadline"></strong>.</p>
+              <div class="little-rule"></div>
+              <p class="aside-note">Please include everyone covered by your invitation and let us know of any dietary needs.</p>
+            </div>
           </div>
           <div class="form-card reveal">
               <div id="ceremony-invitation" class="ceremony-invitation" hidden>
@@ -134,7 +136,7 @@
               </form>
             </details>
             <div id="rsvp-confirmation" class="guest-confirmation" role="status" hidden>
-              <h3>Thank you for replying!</h3><p id="rsvp-receipt"></p>
+              <h3 id="rsvp-confirmation-heading" tabindex="-1">RSVP submitted</h3><p id="rsvp-receipt"></p>
               <p class="form-help">Need to change your RSVP? Please contact the couple.</p>
             </div>
           </div>
