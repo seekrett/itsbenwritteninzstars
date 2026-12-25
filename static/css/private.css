@@ -103,7 +103,7 @@
   padding: 5px 5px 13px;
   background: var(--paper);
   box-shadow: 0 7px 18px #403b4f26;
-  opacity: .42;
+  opacity: .75;
   transform: rotate(-8deg);
 }
 .photo-pair figure + figure { left: auto; right: 6%; top: 42%; transform: rotate(8deg); }
