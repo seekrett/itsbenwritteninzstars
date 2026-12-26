@@ -169,7 +169,7 @@
 @media (max-width: 700px) {
   .welcome-content { grid-template-columns: 1fr; gap: 24px; }
   .envelope { width: min(63%, 230px); margin-top: 22px; }
-  .photo-pair figure { left: 2%; top: 24%; opacity: .19; }
+  .photo-pair figure { left: 2%; top: 24%; opacity: .75; }
   .photo-pair figure + figure { right: 2%; top: 53%; }
   .potluck-board { padding: 0; border: 0; background: transparent; }
   .potluck-board-title { display: none; }
