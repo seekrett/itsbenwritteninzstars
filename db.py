@@ -13,7 +13,8 @@ from dotenv import load_dotenv
 if not os.environ.get("VERCEL"):
     load_dotenv(Path(__file__).resolve().parent / ".env.local")
 
-CATEGORIES = ("Appetizers", "Main dishes", "Sides & salads", "Desserts", "Drinks", "Other")
+CATEGORIES = ("Cocktail Hour Nibbles and Appetizers", "Hearty Dishes", 
+    "Salads and Veggie Sides", "Desserts", "Drinks", "Breads" ,"Other")
 
 def normalize(value):
     return " ".join(unicodedata.normalize("NFKC", value).casefold().split())
