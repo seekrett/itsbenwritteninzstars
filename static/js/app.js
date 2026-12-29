@@ -254,7 +254,6 @@ function prepareRSVP(data) {
     const detail = $("#ceremony-" + key);
     if (detail) detail.textContent = data.ceremony?.[key] ?? "";
   }
-  if (data.ceremony) $(".intro-line").textContent = "We invite you to celebrate the wedding of";
   if (data.receipt) { showReceipt(data.receipt, true); return; }
   claim = data.claim;
   $("#reserved-seats").textContent = `${data.name}, we reserved ${data.seats} ${data.seats === 1 ? "seat" : "seats"} for your invitation.`;

@@ -15,8 +15,10 @@
     "contactEmail": ""
   },
   "schedule": [
-    {"time": "5:45 PM", "title": "Reception guest arrival"},
-    {"time": "6:00 PM", "title": "Dinner & celebration"}
+    {"time": "4:00 PM", "title": "Wedding ceremony"},
+    {"time": "5:00 PM", "title": "Cocktail hour"},
+    {"time": "6:00 PM", "title": "Reception start"},
+    {"time": "7:00 PM", "title": "Dinner"}
   ],
   "registry": [{"name": "Our wedding registry", "description": "A few wishes for our home together", "url": ""}],
   "faq": [
