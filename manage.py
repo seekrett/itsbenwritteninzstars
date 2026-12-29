@@ -46,7 +46,6 @@ def export(directory):
         guests = db.execute("""SELECT g.id,g.first_name,g.last_name,g.seats,g.ceremony,
             r.contact_method,r.contact,r.seats_json,r.attending_count,r.dietary,r.message,r.submitted_at
             FROM guests g LEFT JOIN rsvps r ON g.id=r.guest_id ORDER BY g.last_name,g.first_name""").fetchall()
-        dishes = db.execute("SELECT name,email,category,dish,servings,allergens,notes,submitted_at FROM potluck ORDER BY category,dish").fetchall()
     with (directory/"rsvps.csv").open("w", newline="", encoding="utf-8-sig") as f:
         out = csv.writer(f)
         out.writerow(["ID","Primary first name","Primary last name","Reserved seats","Ceremony invited","Status","Attending count","Contact method","Contact","Attending names","Not attending names","Ceremony attending","Reception attending","Dietary","Message","Submitted at"])
@@ -66,11 +65,7 @@ def export(directory):
                 ceremony, "; ".join(reception), g["dietary"], g["message"], g["submitted_at"],
             )
             out.writerow([spreadsheet_safe(v) for v in values])
-    with (directory/"potluck.csv").open("w", newline="", encoding="utf-8-sig") as f:
-        out = csv.writer(f)
-        out.writerow(["Name","Email","Category","Dish","Servings","Allergens","Private notes","Submitted at"])
-        out.writerows([spreadsheet_safe(v) for v in row.values()] for row in dishes)
-    print("Private RSVP and potluck reports exported.")
+    print("Private RSVP reports exported.")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
