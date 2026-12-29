@@ -188,14 +188,14 @@ def download_calendar(request: Request):
     else:
         day = datetime.strptime(event["date"], "%A, %B %d, %Y").date()
     zone = ZoneInfo(event.get("timeZone", "America/New_York"))
-    start = datetime.combine(day, clock_time(16 if guest["ceremony"] else 18), zone)
+    start = datetime.combine(day, clock_time(16 if guest["ceremony"] else 17), zone)
     end = datetime.combine(day, clock_time(21), zone)
     title = "Wedding Ceremony and Reception" if guest["ceremony"] else "Wedding Reception"
     location = ", ".join(filter(None, (event["venue"], event["address"])))
     description = ""
     if guest["ceremony"]:
         ceremony = CONFIG["ceremony"]
-        description = f"Reception at 6:00 PM: {location}"
+        description = f"Cocktail hour starts at 5:00 PM: {location}"
         location = ", ".join(filter(None, (ceremony["venue"], ceremony["address"]))) or location
     lines = [
         "BEGIN:VCALENDAR",
