@@ -17,7 +17,6 @@ const invitation = $("#invitation");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 let opening = false;
 let claim = null;
-let potluckTimer = null;
 let observer;
 
 function report(target, message, type = "notice") {
@@ -128,10 +127,6 @@ unlockForm.addEventListener("submit", async event => {
     window.scrollTo({top: 0, behavior: "instant"});
     $("#hero-heading").focus({preventScroll: true});
     revealSections();
-    refreshPotluck();
-    potluckTimer = setInterval(() => {
-      if (!document.hidden) refreshPotluck();
-    }, 15000);
   } catch (error) {
     report(unlockForm, error.message, "error");
   } finally {
@@ -144,7 +139,6 @@ $("#close-invitation").addEventListener("click", async () => {
   button.disabled = true;
   try {
     await api("lock", {});
-    clearInterval(potluckTimer);
     location.replace("/");
   } catch {
     button.disabled = false;
@@ -288,61 +282,4 @@ rsvp.addEventListener("submit", async event => {
     showReceipt(data);
   } catch (error) { report(rsvp, error.message, "error"); }
   finally { busy(rsvp, false); }
-});
-
-const potluckForm = $("#potluck-form");
-let refreshing = false;
-async function refreshPotluck() {
-  if (refreshing) return;
-  refreshing = true;
-  try {
-    const data = await api("potluck");
-    const list = $("#food-list");
-    const scrollTop = list.scrollTop;
-    list.replaceChildren();
-    const select = $("#category");
-    const old = select.value;
-    select.replaceChildren(make("option", "Select a category"));
-    select.firstChild.value = "";
-    data.categories.forEach(category => {
-      const entries = data.dishes.filter(dish => dish.category === category);
-      const entry = make("div", null, "food-item");
-      const content = make("div");
-      content.append(make("strong", category), make("p", `${entries.length} ${entries.length === 1 ? "dish" : "dishes"} · ${entries.reduce((total, dish) => total + dish.servings, 0)} servings`, "dish-total"));
-      if (!entries.length) content.append(make("p", "Nothing planned yet."));
-      else {
-        const ul = make("ul", null, "dish-list");
-        entries.forEach(dish => {
-          ul.append(make("li", `${dish.servings} servings of ${dish.dish}` + (dish.allergens ? ` (allergens: ${dish.allergens})` : "")));
-        });
-        content.append(ul);
-      }
-      entry.append(make("span", "✿", "food-icon"), content);
-      list.append(entry);
-      const option = make("option", category); option.value = category; select.append(option);
-    });
-    list.scrollTop = scrollTop;
-    if (data.categories.includes(old)) select.value = old;
-    report($("#potluck-board-status"), "Updated just now.");
-  } catch (error) { report($("#potluck-board-status"), "Couldn't refresh dishes. Please try again.", "error"); }
-  finally { refreshing = false; }
-}
-$("#toggle-potluck-list").addEventListener("click", event => {
-  const button = event.currentTarget;
-  button.setAttribute("aria-expanded", button.getAttribute("aria-expanded") !== "true");
-});
-$("#refresh-potluck").addEventListener("click", refreshPotluck);
-potluckForm.addEventListener("submit", async event => {
-  event.preventDefault();
-  busy(potluckForm, true);
-  report(potluckForm, "Saving your dish…");
-  const body = Object.fromEntries(new FormData(potluckForm));
-  body.servings = Number(body.servings);
-  try {
-    await api("potluck", body);
-    report(potluckForm, "Thank you! Your dish has been added to the shared list.", "success");
-    potluckForm.reset();
-    await refreshPotluck();
-  } catch (error) { report(potluckForm, error.message, "error"); }
-  finally { busy(potluckForm, false); }
 });

@@ -18,7 +18,7 @@ from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ConfigDict
-from db import connect, normalize, digest, CATEGORIES
+from db import connect, normalize, digest
 
 PRODUCTION_HOST = os.environ.get("VERCEL_PROJECT_PRODUCTION_URL", "")
 if os.environ.get("VERCEL") and not (os.environ.get("WEDDING_ORIGIN") or PRODUCTION_HOST):
@@ -267,27 +267,6 @@ def submit_rsvp(body: RSVP, request: Request):
                    (guest["id"], body.contact_method, body.contact, json.dumps(seats, ensure_ascii=False), count, body.dietary, body.message))
     return attendance_summary(seats)
 
-@app.get("/api/potluck")
-def potluck(request: Request):
-    session(request)
-    with connect() as db:
-        # Deliberate allow-list: no contributor names, email, or private notes.
-        dishes = [dict(row) for row in db.execute("SELECT category,dish,servings,allergens FROM potluck ORDER BY id")]
-    return {"categories": CATEGORIES, "dishes": dishes}
-
-@app.post("/api/potluck")
-def signup(body: Dish, request: Request):
-    current = session(request)
-    rate_limit("potluck:"+current["token_hash"], 12, 900)
-    if body.category not in CATEGORIES or not valid_email(body.email):
-        raise HTTPException(422, "Choose a category and enter a valid email address.")
-    try:
-        with connect() as db:
-            db.execute("INSERT INTO potluck(name,email,category,dish,dish_key,servings,allergens,notes) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)",
-                       (body.name,body.email,body.category,body.dish,normalize(body.dish),body.servings,body.allergens,body.notes))
-    except psycopg.errors.UniqueViolation:
-        raise HTTPException(409, "That dish is already planned. Choose another dish or contact the couple.")
-    return {"ok": True}
 
 # Only static/ is published; private config and DB are not in this directory.
 app.mount("/", StaticFiles(directory="static", html=True), name="frontend")
