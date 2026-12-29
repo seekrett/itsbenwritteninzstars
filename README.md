@@ -138,7 +138,7 @@ Keep Preview separate from Production and do not give Preview deployments
 the production database URL or wedding secrets. The default origin check
 intentionally supports the primary production domain only.
 
-## 7. See your RSVPs and potluck
+## 7. See your RSVPs
 
 On your Mac, from the project's directory, activate .venv and ensure .env.local
 points to the production Neon database. Then:
@@ -147,8 +147,8 @@ points to the production Neon database. Then:
 python manage.py export private/exports
 ```
 
-Open private/exports/rsvps.csv and private/exports/potluck.csv in Excel.
-Alternatively, inspect the `guests`, `rsvps` and `potluck` tables in the Neon console
+Open private/exports/rsvps.csv in Excel.
+Alternatively, inspect the `guests` and `rsvps` tables in the Neon console
 if its table viewer is available. These are private, organizer-only files.
 
 To add new guests, update your private CSV and run the importer again. To
@@ -160,8 +160,6 @@ unchanged by redeploying.
 
 - Anyone who knows a listed primary guest’s full name can open that party’s invitation and submit its first RSVP. Name attempts are rate-limited.
 - Session cookies are secure on HTTPS and expire after eight hours. Closing the invitation revokes the session.
-- The potluck displays only dishes, servings, categories and allergens to
-  unlocked guests. It refreshes every 15 seconds while the tab is visible.
 - A guest cannot resubmit an already-completed RSVP without organizer
   intervention. The RSVP export lists ceremony and reception attendees separately. Older RSVPs count toward the reception and show ceremony attendance as “Not recorded.”
 - If you previously committed real guest information or passwords to GitHub,

@@ -93,15 +93,6 @@ class RSVP(Input):
     dietary: str = Field(default="", max_length=500)
     message: str = Field(default="", max_length=1000)
 
-class Dish(Input):
-    name: str = Field(min_length=1, max_length=120)
-    email: str = Field(min_length=3, max_length=200)
-    category: str
-    dish: str = Field(min_length=1, max_length=150)
-    servings: int = Field(ge=1, le=500)
-    allergens: str = Field(default="", max_length=200)
-    notes: str = Field(default="", max_length=500)
-
 def valid_email(value):
     return bool(re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", value))
 

@@ -21,12 +21,6 @@
 .ceremony-invitation .eyebrow { margin-bottom: 10px; }
 .ceremony-invitation p { margin: 5px 0; }
 .back-guest { margin: 8px 0; }
-.food-item { align-items: flex-start; }
-.food-item > div { flex: 1; min-width: 0; }
-.dish-list { padding-left: 18px; margin: 8px 0 0; font-size: .9rem; overflow-wrap: anywhere; }
-.dish-total { font-size: .77rem; color: var(--sage-dark); font-weight: 650; margin-top: 4px; }
-#refresh-potluck { margin: 4px 0 8px; }
-
 .welcome-content { width: min(100%, 980px); display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: clamp(24px, 6vw, 85px); }
 .welcome-art { min-width: 0; }
 /* The letter sits between the back and the folded paper pocket. */
@@ -129,14 +123,6 @@
 .form-disclosure > summary::after { content: "+" / ""; }
 .form-disclosure[open] > summary::after { content: "−" / ""; }
 .form-disclosure[open] > form { margin-top: 18px; }
-#toggle-potluck-list { display: none; }
-#potluck-list > p { color: var(--muted); margin: 10px 0 15px; font-size: .94rem; }
-@media (min-width: 701px) {
-  .potluck-split { grid-template-columns: 1.15fr .85fr; }
-  .potluck-board { grid-area: 1 / 1; min-width: 0; }
-  .potluck-disclosure { grid-area: 1 / 2; min-width: 0; }
-}
-.food-list { max-height: min(50vh, 26rem); overflow: auto; scrollbar-gutter: stable; }
 @media (prefers-reduced-motion: no-preference) {
   .opening .envelope-flap { animation: open-flap .62s .12s ease-in-out both; }
   .opening .envelope-seal { animation: release-seal .36s ease-out both; }
@@ -171,19 +157,6 @@
   .envelope { width: min(63%, 230px); margin-top: 22px; }
   .photo-pair figure { left: 2%; top: 24%; opacity: .75; }
   .photo-pair figure + figure { right: 2%; top: 53%; }
-  .potluck-board { padding: 0; border: 0; background: transparent; }
-  .potluck-board-title { display: none; }
-  #potluck-list { padding: 12px 16px; background: #f1ebf4; }
-  #toggle-potluck-list {
-    display: flex;
-    justify-content: space-between;
-    border-color: #d9cce1;
-    background: var(--paper);
-    color: var(--ink);
-  }
-  #toggle-potluck-list::after { content: "+" / ""; }
-  #toggle-potluck-list[aria-expanded="true"]::after { content: "−" / ""; }
-  #toggle-potluck-list[aria-expanded="false"] + #potluck-list { display: none; }
   .unlock-card { padding: 20px; }
   .form-card input, .form-card select, .form-card textarea { font-size: 16px; }
 }
