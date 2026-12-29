@@ -23,7 +23,6 @@
   "registry": [{"name": "Our wedding registry", "description": "A few wishes for our home together", "url": ""}],
   "faq": [
     {"question": "Can I bring a plus-one?", "answer": "Please sign up only for the seats reserved for your invitation."},
-    {"question": "Do I need to bring a dish?", "answer": "No! Potluck contributions are completely optional."},
     {"question": "Where should I park?", "answer": "Ask the couple for parking information."}
   ],
   "ceremony": {

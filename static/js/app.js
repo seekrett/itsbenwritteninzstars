@@ -17,7 +17,6 @@ const invitation = $("#invitation");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 let opening = false;
 let claim = null;
-let potluckTimer = null;
 let observer;
 
 function report(target, message, type = "notice") {
@@ -128,10 +127,6 @@ unlockForm.addEventListener("submit", async event => {
     window.scrollTo({top: 0, behavior: "instant"});
     $("#hero-heading").focus({preventScroll: true});
     revealSections();
-    refreshPotluck();
-    potluckTimer = setInterval(() => {
-      if (!document.hidden) refreshPotluck();
-    }, 15000);
   } catch (error) {
     report(unlockForm, error.message, "error");
   } finally {
@@ -144,7 +139,6 @@ $("#close-invitation").addEventListener("click", async () => {
   button.disabled = true;
   try {
     await api("lock", {});
-    clearInterval(potluckTimer);
     location.replace("/");
   } catch {
     button.disabled = false;
