@@ -67,8 +67,8 @@
             <h1 id="hero-heading" tabindex="-1"><span data-bind="couple.first"></span><em>&amp;</em><span data-bind="couple.second"></span></h1>
             <p class="intro-line">Joyfully invite you to celebrate our wedding</p>
             <div class="ornament" aria-hidden="true">✦</div>
-            <p class="hero-date">Friday, January 29, 2027 at 4PM</p>
-            <p class="hero-location">Paoli, PA</p>
+            <p id="hero-date" class="hero-date"></p>
+            <p class="hero-location" data-bind="event.venue"></p>
             <a class="button primary" href="#rsvp"><span id="rsvp-link-label">Kindly RSVP</span> <span aria-hidden="true">→</span></a>
             <p class="welcome-note">#ItsBENWrittenInZStars</p>
           </div>
@@ -89,8 +89,15 @@
           <p>We can't wait to share this day with our favorite people.</p>
         </div>
         <div class="detail-grid">
-          <article class="detail-card reveal"><span class="detail-icon" aria-hidden="true">✧</span><h3>When</h3><p class="detail-main" data-bind="event.date"></p><p data-bind="event.time"></p><a class="inline-link" href="/api/calendar" download="wedding.ics">Add to calendar <span aria-hidden="true">↓</span></a></article>
-          <article class="detail-card reveal"><span class="detail-icon" aria-hidden="true">⌂</span><h3>Where</h3><p class="detail-main" data-bind="event.venue"></p><p data-bind="event.address"></p><a id="directions-link" class="inline-link" hidden target="_blank" rel="noopener noreferrer">Get directions ↗</a></article>
+          <article class="detail-card reveal"><span class="detail-icon" aria-hidden="true">✧</span><h3>When</h3><p class="detail-main" data-bind="event.date"></p><p id="arrival-time"></p><a class="inline-link" href="/api/calendar" download="wedding.ics">Add to calendar <span aria-hidden="true">↓</span></a></article>
+          <article class="detail-card reveal">
+            <span class="detail-icon" aria-hidden="true">⌂</span>
+            <h3>Where</h3>
+            <p id="arrival-room" class="detail-main"></p>
+            <p id="reception-room" class="reception-room" hidden></p>
+            <p>Good Samaritan Church - <span data-bind="event.address"></span></p>
+            <a id="directions-link" class="inline-link" hidden target="_blank" rel="noopener noreferrer">Get directions ↗</a>
+          </article>
           <article class="detail-card reveal"><span class="detail-icon" aria-hidden="true">❋</span><h3>What to wear</h3><p class="detail-main" data-bind="event.attire"></p><p> If you have a dress you haven't found an occasion to wear, wear that! </p></article>
         </div>
         <div class="timeline-wrap reveal">

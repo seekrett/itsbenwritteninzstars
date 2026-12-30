@@ -35,6 +35,14 @@ else:
 COOKIE = "__Host-wedding-guest" if SECURE else "wedding-guest-local"
 SESSION_SECONDS = 8 * 60 * 60
 CONFIG = {}
+CEREMONY_START = clock_time(16)
+COCKTAIL_HOUR_START = clock_time(17)
+CEREMONY_ROOM = "The Old Chapel"
+RECEPTION_ROOM = "Ashton Hall"
+
+
+def display_time(value):
+    return value.strftime("%I:%M %p").lstrip("0")
 
 @asynccontextmanager
 async def lifespan(app):
@@ -150,8 +158,28 @@ def unlock(body: Lookup, request: Request, response: Response):
             db.execute("DELETE FROM sessions WHERE token_hash=%s", (digest(old),))
         db.execute("INSERT INTO sessions(token_hash,expires,guest_id,claim_hash) VALUES (%s,%s,%s,%s)", (digest(token), now + SESSION_SECONDS, guest["id"], digest(claim)))
     response.set_cookie(COOKIE, token, max_age=SESSION_SECONDS, httponly=True, secure=SECURE, samesite="strict", path="/")
+    arrivals = []
+    if guest["ceremony"]:
+        arrivals.append({
+            "time": display_time(CEREMONY_START), "title": "Wedding ceremony",
+            "room": CEREMONY_ROOM,
+        })
+    arrivals.append({
+        "time": display_time(COCKTAIL_HOUR_START), "title": "Cocktail hour",
+        "room": RECEPTION_ROOM,
+    })
+    invitation = {key: CONFIG[key] for key in ("couple", "event", "registry")}
+    invitation["schedule"] = [
+        item for item in CONFIG["schedule"]
+        if guest["ceremony"] or item["title"].strip().casefold() != "wedding ceremony"
+    ]
+    invitation["faq"] = [
+        item for item in CONFIG["faq"]
+        if not guest["ceremony"] or item["question"].strip().casefold() != "what about the wedding ceremony?"
+    ]
     return {
-        "invitation": {key: CONFIG[key] for key in ("couple", "event", "schedule", "registry", "faq")},
+        "invitation": invitation,
+        "arrivals": arrivals,
         "name": guest["first_name"] + " " + guest["last_name"], "seats": guest["seats"],
         "ceremony": CONFIG["ceremony"] if guest["ceremony"] else None,
         "receipt": attendance_summary(json.loads(existing["seats_json"])) if existing else None,
@@ -188,15 +216,16 @@ def download_calendar(request: Request):
     else:
         day = datetime.strptime(event["date"], "%A, %B %d, %Y").date()
     zone = ZoneInfo(event.get("timeZone", "America/New_York"))
-    start = datetime.combine(day, clock_time(16 if guest["ceremony"] else 17), zone)
+    start = datetime.combine(day, CEREMONY_START if guest["ceremony"] else COCKTAIL_HOUR_START, zone)
     end = datetime.combine(day, clock_time(21), zone)
     title = "Wedding Ceremony and Reception" if guest["ceremony"] else "Wedding Reception"
-    location = ", ".join(filter(None, (event["venue"], event["address"])))
+    location = ", ".join(filter(None, (RECEPTION_ROOM, event["venue"], event["address"])))
     description = ""
     if guest["ceremony"]:
         ceremony = CONFIG["ceremony"]
-        description = f"Cocktail hour starts at 5:00 PM: {location}"
-        location = ", ".join(filter(None, (ceremony["venue"], ceremony["address"]))) or location
+        description = f"Cocktail hour starts at {display_time(COCKTAIL_HOUR_START)}: {location}"
+        location = ", ".join(filter(None, (CEREMONY_ROOM, ceremony["venue"] or event["venue"],
+                                           ceremony["address"] or event["address"])))
     lines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",

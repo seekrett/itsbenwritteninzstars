@@ -92,6 +92,7 @@ nav a:hover, .text-button:hover { color: var(--sage-dark); text-decoration: unde
 .detail-card h3 { color: var(--sage-dark); margin-bottom: 12px; }
 .detail-card p { color: var(--muted); font-size: .92rem; overflow-wrap: anywhere; }
 .detail-card .detail-main { font-weight: 650; color: var(--ink); margin-bottom: 5px; }
+.reception-room { margin-bottom: 5px; }
 .inline-link { color: var(--sage-dark); text-decoration: underline; text-underline-offset: 4px; font-weight: 650; font-size: .86rem; display: inline-block; margin-top: 12px; }
 .swatches { display: flex; justify-content: center; gap: 8px; margin: 17px 0 0; }
 .swatches span { width: 23px; height: 23px; border: 1px solid #c6c1c5; border-radius: 50%; background: #cdbbdd; }

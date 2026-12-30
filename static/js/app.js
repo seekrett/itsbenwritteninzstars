@@ -45,12 +45,19 @@ async function api(path, body, options = {}) {
   return data;
 }
 
-function populate(config) {
+function populate(config, arrivals) {
   document.querySelectorAll("[data-bind]").forEach(node => {
     const value = node.dataset.bind.split(".").reduce((obj, key) => obj?.[key], config);
     node.textContent = value ?? "";
   });
   document.title = `${config.couple.names} | Our Wedding`;
+  const [start, reception] = arrivals;
+  $("#hero-date").textContent = `${config.event.date} at ${start.time}`;
+  $("#arrival-time").textContent = `${start.time} – ${start.title.toLowerCase()}`;
+  $("#arrival-room").textContent = start.room;
+  const receptionRoom = $("#reception-room");
+  receptionRoom.textContent = reception ? `Reception is at ${reception.room}` : "";
+  receptionRoom.hidden = !reception;
   const directions = safeHttps(config.event.directionsUrl);
   if (directions) {
     $("#directions-link").href = directions;
@@ -113,7 +120,7 @@ unlockForm.addEventListener("submit", async event => {
     const data = await api("unlock", {
       first_name: $("#first-name").value, last_name: $("#last-name").value
     }, {login: true});
-    populate(data.invitation);
+    populate(data.invitation, data.arrivals);
     prepareRSVP(data);
     if (!reducedMotion.matches) {
       const envelope = $(".envelope");
@@ -320,12 +327,12 @@ async function refreshPotluck() {
   } catch (error) { report($("#potluck-board-status"), "Couldn't refresh dishes. Please try again.", "error"); }
   finally { refreshing = false; }
 }
-$("#toggle-potluck-list").addEventListener("click", event => {
+$("#toggle-potluck-list")?.addEventListener("click", event => {
   const button = event.currentTarget;
   button.setAttribute("aria-expanded", button.getAttribute("aria-expanded") !== "true");
 });
-$("#refresh-potluck").addEventListener("click", refreshPotluck);
-potluckForm.addEventListener("submit", async event => {
+$("#refresh-potluck")?.addEventListener("click", refreshPotluck);
+potluckForm?.addEventListener("submit", async event => {
   event.preventDefault();
   busy(potluckForm, true);
   report(potluckForm, "Saving your dish…");
